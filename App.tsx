@@ -1,595 +1,765 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
-@import "tailwindcss";
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
-@theme {
-  --color-principal: #1a2e4a;
-  --color-secundaria: #2B4FBA;
-  --color-destaque: #60A5FA;
-  --color-accent-light: #BFDBFE;
-  --color-accent-medium: #3B6EDB;
-  --color-fundo: #FFFFFF;
-  --color-fundo-alt: #f7f7f5;
-  --color-fundo-card: #FFFFFF;
-  --color-texto: #2d2d2d;
-  --color-texto-suave: #555566;
-  --color-texto-discreto: #555566;
-  --color-texto-escuro-sec: #E2E8F0;
-  --color-borda: #E2E6EF;
+import { useEffect, useState, useRef } from 'react';
+import { 
+  Instagram, 
+  Menu, 
+  X, 
+  ChevronRight, 
+  GraduationCap, 
+  Check, 
+  Plus, 
+  Minus, 
+  MapPin, 
+  Phone, 
+  Mail, 
+  MessageCircle,
+  Calendar,
+  Heart,
+  Stethoscope,
+  Search
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'DM Sans', system-ui, sans-serif;
-}
+const SERVICES = [
+  {
+    id: '01',
+    title: 'Consulta Nefrológica',
+    description: 'Avaliação completa da função renal com diagnóstico preciso e plano de tratamento personalizado.'
+  },
+  {
+    id: '02',
+    title: 'Acompanhamento de Doença Renal Crônica',
+    description: 'Monitoramento contínuo para preservar a função dos rins e retardar a progressão da doença.'
+  },
+  {
+    id: '03',
+    title: 'Tratamento de Hipertensão Arterial',
+    description: 'Controle da pressão alta com foco na proteção renal e cardiovascular.'
+  },
+  {
+    id: '04',
+    title: 'Hemodiálise',
+    description: 'Terapia renal substitutiva com equipe especializada e estrutura moderna.'
+  },
+  {
+    id: '05',
+    title: 'Acompanhamento Pré e Pós-Transplante Renal',
+    description: 'Preparação e cuidados contínuos para pacientes candidatos ou transplantados.'
+  },
+  {
+    id: '06',
+    title: 'Tratamento de Infecções Urinárias de Repetição',
+    description: 'Investigação e tratamento de infecções recorrentes do trato urinário.'
+  },
+  {
+    id: '07',
+    title: 'Avaliação de Alterações Urinárias',
+    description: 'Investigação de sangue na urina, proteína na urina e outras alterações laboratoriais.'
+  }
+];
 
-@layer base {
-  h1, h2, h3, h4, .serif {
-    @apply font-serif;
+const FAQS = [
+  {
+    question: 'Quais são os sinais de que meus rins podem não estar funcionando bem?',
+    answer: 'Os principais sinais incluem inchaço nas pernas e rosto, urina espumosa, alteração na cor ou quantidade de urina, cansaço excessivo, náuseas e pressão alta de difícil controle. Muitas vezes a doença renal é silenciosa, por isso exames de rotina são fundamentais.'
+  },
+  {
+    question: 'Com que frequência devo fazer exames para avaliar meus rins?',
+    answer: 'Pessoas com fatores de risco como diabetes, hipertensão, histórico familiar de doença renal ou acima de 60 anos devem fazer exames anuais. Para quem já tem alteração renal, o acompanhamento é mais frequente, conforme orientação médica.'
+  },
+  {
+    question: 'A doença renal crônica tem cura?',
+    answer: 'A doença renal crônica não tem cura, mas pode ser controlada. Com tratamento adequado, é possível retardar sua progressão, preservar a função renal por mais tempo e manter qualidade de vida. O diagnóstico precoce faz toda a diferença.'
+  },
+  {
+    question: 'Quando a hemodiálise se torna necessária?',
+    answer: 'A hemodiálise é indicada quando os rins perdem grande parte de sua capacidade de filtração (geralmente abaixo de 10-15% da função normal) e não conseguem mais eliminar toxinas e líquidos adequadamente. A decisão é individualizada para cada paciente.'
+  },
+  {
+    question: 'O que posso fazer para proteger meus rins?',
+    answer: 'Mantenha a pressão arterial e a glicemia controladas, beba água regularmente, evite o uso excessivo de anti-inflamatórios e medicamentos sem prescrição, não fume, mantenha peso saudável e faça acompanhamento médico regular.'
   }
-}
+];
 
-@layer components {
-  /* Floating Load Animation (Top to Bottom) */
-  .float-load-down {
-    @apply opacity-0 -translate-y-10 transition-all duration-1000 ease-out;
-  }
-  .float-load-down.visible {
-    @apply opacity-100 translate-y-0;
-  }
+export default function App() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [activeSection, setActiveSection] = useState('home');
+  const [activeService, setActiveService] = useState<string | null>(null);
 
-  /* Neon Grid Effect */
-  .neon-grid-container {
-    @apply relative overflow-hidden rounded-[40px];
-  }
-  .neon-grid-container::after {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none z-10;
-    background-image: 
-      linear-gradient(to right, rgba(96, 165, 250, 0.2) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(96, 165, 250, 0.2) 1px, transparent 1px);
-    background-size: 30px 30px;
-  }
-  .neon-grid-container:hover::after {
-    @apply opacity-100;
-  }
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
 
-  /* Premium Card Overlay */
-  .premium-overlay-card {
-    @apply absolute -bottom-6 left-1/2 -translate-x-1/2 w-[85%] bg-white/90 backdrop-blur-xl p-6 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 transition-all duration-500 z-30;
-  }
-  .premium-overlay-card:hover {
-    @apply -translate-y-2 shadow-[0_25px_60px_rgba(43,79,186,0.15)];
-  }
+      // Simple scroll spy
+      const sections = ['home', 'sobre', 'servicos', 'faq', 'contato'];
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          if (rect.top <= 150 && rect.bottom >= 150) {
+            setActiveSection(section);
+          }
+        }
+      }
+    };
 
-  /* Formation Cards with Lighting Effect */
-  .formation-card-premium {
-    @apply relative bg-white p-10 rounded-[32px] shadow-[0_10px_40px_rgba(0,0,0,0.03)] border border-transparent transition-all duration-700 ease-out overflow-hidden;
-  }
-  .formation-card-premium:hover {
-    @apply -translate-y-3 shadow-[0_30px_70px_rgba(43,79,186,0.12)] border-principal/10;
-    background: linear-gradient(145deg, #ffffff, #f8fbff);
-  }
-  .formation-card-premium::after {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none;
-    background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(96, 165, 250, 0.15), transparent 70%);
-  }
-  .formation-card-premium:hover::after {
-    @apply opacity-100;
-  }
-
-  /* Hero Contrast & Framing Fix */
-  .hero-desktop-fix {
-    @apply md:bg-[center_top_15%] md:items-start md:justify-center md:pt-48 md:pb-0;
-  }
-  .hero-text-container {
-    @apply md:text-left md:ml-24 lg:ml-48 md:max-w-3xl;
-  }
-
-  .fade-right {
-    @apply opacity-0 translate-x-10 transition-all duration-1000 ease-out;
-  }
-  .fade-right.visible {
-    @apply opacity-100 translate-x-0;
-  }
-
-  .scale-up {
-    @apply opacity-0 scale-95 transition-all duration-700 ease-out;
-  }
-  .scale-up.visible {
-    @apply opacity-100 scale-100;
-  }
-
-  /* Reveal Effect */
-  .reveal-container {
-    position: relative;
-    overflow: hidden;
-  }
-  .reveal-block {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--color-principal);
-    z-index: 10;
-    transform: translateX(-100%);
-  }
-  .reveal-container.visible .reveal-block {
-    animation: reveal-slide 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-  }
-  @keyframes reveal-slide {
-    0% { transform: translateX(-100%); }
-    50% { transform: translateX(0); }
-    100% { transform: translateX(101%); }
-  }
-  .reveal-container img {
-    opacity: 0;
-    transition: opacity 0.1s 0.6s;
-  }
-  .reveal-container.visible img {
-    opacity: 1;
-  }
-
-  /* Premium Section Background */
-  .section-premium-bg {
-    @apply relative overflow-hidden bg-fundo-alt;
-    background: radial-gradient(circle at 20% 20%, rgba(43, 79, 186, 0.03) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(96, 165, 250, 0.03) 0%, transparent 50%),
-                var(--color-fundo-alt);
-  }
-  .section-premium-bg::before {
-    content: '';
-    @apply absolute inset-0 opacity-[0.03] pointer-events-none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  }
-
-  /* Timeline growth */
-  .timeline-line {
-    @apply absolute left-0 top-0 w-[1px] bg-principal/20 origin-top scale-y-0 transition-transform duration-1000 ease-in-out;
-  }
-  .timeline-line.visible {
-    @apply scale-y-100;
-  }
-
-  .timeline-marker {
-    @apply absolute -left-[42px] top-1.5 w-6 h-6 rounded-full bg-white border border-principal/20 flex items-center justify-center shadow-sm opacity-0 scale-0 transition-all duration-700;
-  }
-  .timeline-marker::after {
-    content: '';
-    @apply w-2 h-2 rounded-full bg-principal;
-  }
-  .timeline-marker.visible {
-    @apply opacity-100 scale-100;
-  }
-  .timeline-marker.visible::before {
-    content: '';
-    @apply absolute inset-0 rounded-full border border-principal/40 animate-ping opacity-0;
-    animation-delay: 0.8s;
-    animation-duration: 2s;
-  }
-
-  /* Premium Cards */
-  .premium-card {
-    @apply relative bg-white/80 backdrop-blur-sm border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-500 ease-out;
-  }
-  .premium-card:hover {
-    @apply -translate-y-2 bg-white shadow-[0_20px_50px_rgba(43,79,186,0.12)] border-principal/10;
-  }
-  .premium-card::before {
-    content: '';
-    @apply absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 pointer-events-none;
-    background: radial-gradient(circle at top right, rgba(96, 165, 250, 0.1), transparent 70%);
-  }
-  .premium-card:hover::before {
-    @apply opacity-100;
-  }
-
-  .icon-micro-anim {
-    @apply transition-transform duration-500 ease-out;
-  }
-  .premium-card:hover .icon-micro-anim {
-    @apply scale-110 rotate-3;
-  }
-
-  .timeline-year {
-    @apply text-[10px] font-bold tracking-[0.3em] text-principal/60 uppercase mb-3 block transition-all duration-700 opacity-0 translate-x-4;
-  }
-  .visible .timeline-year {
-    @apply opacity-100 translate-x-0;
-  }
-
-  .timeline-title {
-    @apply font-serif text-2xl md:text-3xl font-bold text-texto mb-3 transition-all duration-700 opacity-0 translate-x-4;
-    transition-delay: 0.1s;
-  }
-  .visible .timeline-title {
-    @apply opacity-100 translate-x-0;
-  }
-
-  .timeline-desc {
-    @apply text-base text-texto-suave leading-relaxed transition-all duration-700 opacity-0 translate-x-4;
-    transition-delay: 0.2s;
-  }
-  .visible .timeline-desc {
-    @apply opacity-100 translate-x-0;
-  }
-
-  /* Reference-based Overlapping Architecture (Ridd Style) */
-  .about-composition-wrapper {
-    @apply relative w-full max-w-[1280px] mx-auto px-6 py-12 flex items-center justify-center;
-  }
-
-  /* The large background panel (The "Base") */
-  .about-base-panel {
-    @apply relative w-full md:w-[92%] ml-auto bg-[#f9fafb] border border-gray-100 transition-all duration-1000 ease-out opacity-0 translate-y-10;
-    border-radius: 48px;
-    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.03);
-    min-height: 540px;
-    display: flex;
-    align-items: center;
-  }
-  .about-base-panel.visible {
-    @apply opacity-100 translate-y-0;
-  }
-
-  /* The card that overlaps the left edge */
-  .about-floating-card {
-    @apply absolute left-6 md:left-0 top-1/2 -translate-y-1/2 z-20 w-[90%] md:w-[38%] transition-all duration-1000 ease-out opacity-0 -translate-x-12;
-    transition-delay: 0.2s;
-  }
-  .about-floating-card.visible {
-    @apply opacity-100 translate-x-0;
-  }
-
-  .about-card-inner {
-    @apply relative overflow-hidden rounded-[40px] shadow-2xl transition-all duration-700;
-    box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.18);
-    aspect-ratio: 4/5;
-  }
-  
-  .about-card-inner:hover {
-    @apply -translate-y-2;
-    box-shadow: 0 50px 100px -25px rgba(0, 0, 0, 0.22);
-  }
-
-  /* Text area inside the panel, pushed to the right */
-  .about-content-right {
-    @apply w-full md:w-[60%] ml-auto md:pl-16 lg:pl-24 pr-8 md:pr-16 py-16 flex flex-col justify-center;
-  }
-
-  @media (max-width: 768px) {
-    .about-composition-wrapper {
-      @apply flex flex-col-reverse py-12;
-    }
-    .about-base-panel {
-      @apply w-full ml-0 p-0 flex-col mt-0;
-      border-radius: 32px;
-    }
-    .about-floating-card {
-      @apply relative left-0 top-0 translate-y-0 w-[85%] mb-8 mx-auto;
-    }
-    .about-card-inner {
-      border-radius: 24px;
-    }
-    .about-content-right {
-      @apply w-full ml-0 pl-8 pr-8 pt-12 pb-12;
-    }
-  }
-
-  .underline-expand {
-    @apply relative inline-block;
-  }
-  .underline-expand::after {
-    content: '';
-    @apply absolute -bottom-1 left-0 w-0 h-[1.5px] bg-principal transition-all duration-1000 ease-out;
-    transition-delay: 0.6s;
-  }
-  .about-base-panel.visible .underline-expand::after {
-    @apply w-full;
-  }
-
-  .stagger-p {
-    @apply opacity-0 translate-y-4 transition-all duration-700 ease-out;
-  }
-  .about-base-panel.visible .stagger-p {
-    @apply opacity-100 translate-y-0;
-  }
-
-  .scale-fade-quote {
-    @apply opacity-0 scale-[0.98] transition-all duration-1000 ease-out;
-  }
-  .about-base-panel.visible .scale-fade-quote {
-    @apply opacity-100 scale-100;
-  }
-
-  /* Header */
-  .header {
-    @apply fixed top-0 left-0 w-full z-[1000] transition-all duration-500 py-8 px-6 md:px-24 lg:px-48 flex items-center;
-  }
-  .header.scrolled {
-    @apply py-4 bg-principal/90 backdrop-blur-md shadow-lg px-6 md:px-20 lg:px-40;
-  }
-
-  @media (min-width: 769px) {
-    .logo {
-      @apply flex-1 flex flex-col items-start;
-    }
-    .header-nav {
-      @apply flex-none;
-    }
-    .header-right-desktop {
-      @apply flex-1 flex justify-end;
-    }
-  }
-
-  /* Hero Section */
-  .hero {
-    @apply relative min-h-screen flex flex-col items-center justify-end pb-16 px-6 md:px-24 overflow-hidden bg-principal;
-    background-image: url('https://drive.google.com/thumbnail?id=1rqPYZ63b4UKv0PqFu2oMqntT_nwLr9m3&sz=w1920');
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center top;
-  }
-  .hero::before {
-    content: '';
-    @apply absolute inset-0 bg-gradient-to-t from-principal via-principal/40 to-transparent z-0;
-  }
-
-  .hero-content {
-    @apply relative z-10 max-w-4xl mx-auto text-center;
-  }
-
-  .hero-tag {
-    @apply inline-block text-white/80 text-[10px] md:text-xs font-bold tracking-[0.2em] mb-4 uppercase;
-  }
-
-  .hero-title {
-    @apply font-serif text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-4 leading-[1.1] tracking-tight;
-  }
-
-  .hero-subtitle {
-    @apply text-sm md:text-base text-white/80 mb-10 max-w-2xl mx-auto leading-snug font-normal italic;
-  }
-
-  .hero-btn {
-    @apply inline-flex items-center gap-3 bg-secundaria text-white px-10 py-5 rounded-full font-bold shadow-lg hover:bg-destaque hover:-translate-y-1 transition-all duration-300;
-  }
-
-  .hero-btn-neon {
-    box-shadow: 0 0 15px rgba(43, 79, 186, 0.6), 0 0 30px rgba(43, 79, 186, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .hero-btn-neon:hover {
-    box-shadow: 0 0 25px rgba(96, 165, 250, 0.8), 0 0 50px rgba(96, 165, 250, 0.6);
-    @apply border-white/40;
-  }
-
-  /* Desktop Hero Adjustments */
-  @media (min-width: 769px) {
-    .hero-tag {
-      @apply mb-2 text-[11px] opacity-80; 
-    }
-    .hero-title {
-      @apply mb-2 text-6xl lg:text-[72px] leading-[1.1];
-    }
-    .hero-subtitle {
-      @apply mb-8 text-base opacity-90;
-    }
-    .hero-btn-wrapper {
-      @apply mb-4;
-    }
-    .hero-content {
-      @apply max-w-5xl;
-    }
-  }
-
-  .btn-outline {
-    @apply inline-block px-10 py-4 border-2 border-principal text-principal font-bold rounded-full hover:bg-principal hover:text-white transition-all duration-300;
-  }
-
-  /* Logo texto */
-  .logo {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .logo-nome {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.45rem;
-    font-weight: 700;
-    color: #FFFFFF;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-  }
-
-  .logo-subtitulo {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 11px; /* Aumentado para melhor leitura */
-    font-weight: 800; /* Peso extra para máximo contraste */
-    color: var(--color-accent-light);
-    letter-spacing: 2px; /* Espaçamento mais generoso */
-    text-transform: uppercase;
-    margin-top: 2px;
-  }
-
-  /* Menu Glass */
-  .header-nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: rgba(0, 0, 0, 0.2); /* Fundo mais escuro para contraste */
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 50px;
-    padding: 8px 16px;
-  }
-
-  .header-nav a {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #FFFFFF;
-    text-decoration: none;
-    padding: 10px 16px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-    white-space: nowrap;
-  }
-
-  .header-nav a:hover,
-  .header-nav a.active {
-    background: rgba(255, 255, 255, 0.15);
-    color: #60A5FA;
-  }
-
-  /* Ícone Instagram */
-  .header-instagram {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #FFFFFF;
-    transition: all 0.3s ease;
-  }
-
-  .header-instagram:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-
-  .header-instagram svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  /* ===== MOBILE RESPONSIVENESS ===== */
-  @media (max-width: 768px) {
-    .hero {
-      background-image: url('https://drive.google.com/thumbnail?id=1rqPYZ63b4UKv0PqFu2oMqntT_nwLr9m3&sz=w1000');
-      background-size: cover;
-      background-position: center top; /* Ajusta a foto para mostrar bem o rosto no topo */
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end; /* Empurra todo o conteúdo para a parte inferior */
-      padding-top: 0;
-      padding-left: 0; /* Reseta o padding do desktop */
-      padding-bottom: 40px; /* Espaço do botão para o fim da tela */
-    }
+    window.addEventListener('scroll', handleScroll);
     
-    /* Overlay mais escuro na base para garantir leitura do texto sobre o jaleco */
-    .hero::before {
-      background: linear-gradient(
-        0deg,
-        rgba(10, 30, 55, 0.9) 0%,
-        rgba(10, 30, 55, 0.7) 35%,
-        rgba(10, 30, 55, 0.3) 65%,
-        rgba(10, 30, 55, 0.1) 100%
-      );
-    }
-    
-    .hero-content {
-      width: 100%;
-      max-width: 100%;
-      padding: 0 20px;
-      margin-top: 0;
-      flex: 0 1 auto; /* Não ocupa todo o espaço, apenas o necessário */
-      display: flex;
-      flex-direction: column;
-      text-align: center;
-      align-items: center;
-    }
-    
-    .hero-tag {
-      margin-bottom: 12px;
-      font-size: 11px;
-      padding: 4px 12px;
-    }
-    
-    .hero-title {
-      font-size: clamp(1.6rem, 7vw, 2rem);
-      text-align: center;
-      margin-bottom: 12px;
-      line-height: 1.2;
-    }
-    
-    .hero-subtitle {
-      font-size: 0.95rem;
-      text-align: center;
-      max-width: 100%;
-      margin-bottom: 20px;
-      line-height: 1.5;
-    }
-    
-    .hero-btn {
-      margin: 0 auto;
-      padding: 12px 28px;
-      font-size: 14px;
-      width: auto;
-      min-width: 200px;
-    }
-    
-    /* Header mobile */
-    .header {
-      padding: 16px 20px;
-    }
-    
-    .header-nav {
-      display: none; /* Esconde menu no mobile */
-    }
-    
-    .logo-subtitulo {
-      display: none; /* Esconde subtítulo do logo no mobile */
-    }
-  }
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
 
-  @media (max-width: 480px) {
-    .hero-title {
-      font-size: 1.75rem;
-    }
+    const animatedClasses = [
+      '.fade-up', 
+      '.float-load-down',
+      '.fade-right', 
+      '.scale-up', 
+      '.reveal-container', 
+      '.timeline-line', 
+      '.timeline-dot-pulse',
+      '.about-base-panel',
+      '.about-floating-card',
+      '.underline-expand',
+      '.stagger-p',
+      '.scale-fade-quote',
+      '.premium-overlay-card',
+      '.formation-card-premium'
+    ];
     
-    .hero-subtitle {
-      font-size: 0.95rem;
-    }
-    
-    .hero-btn {
-      padding: 14px 28px;
-      font-size: 13px;
-    }
-  }
-}
+    animatedClasses.forEach(cls => {
+      document.querySelectorAll(cls).forEach(el => observer.observe(el));
+    });
 
-/* Custom animations */
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
+    // Parallax effect for the photo
+    const handleParallax = () => {
+      const photo = document.querySelector('.parallax-photo') as HTMLElement;
+      if (photo) {
+        const scrolled = window.scrollY;
+        const rect = photo.getBoundingClientRect();
+        const offset = rect.top + scrolled;
+        const speed = 0.1;
+        const yPos = (scrolled - offset) * speed;
+        photo.style.transform = `translateY(${yPos}px)`;
+      }
+    };
 
-.animate-marquee {
-  display: flex;
-  animation: marquee 30s linear infinite;
-}
+    window.addEventListener('scroll', handleParallax);
 
-/* WhatsApp pulse */
-@keyframes pulse-ring {
-  0% { transform: scale(0.33); }
-  80%, 100% { opacity: 0; }
-}
+    // Hero elements immediate activation
+    setTimeout(() => {
+      document.querySelectorAll('#home .fade-up').forEach(el => el.classList.add('visible'));
+    }, 100);
 
-.pulse-dot::before {
-  content: '';
-  position: absolute;
-  display: block;
-  width: 300%;
-  height: 300%;
-  box-sizing: border-box;
-  margin-left: -100%;
-  margin-top: -100%;
-  border-radius: 45px;
-  background-color: #25D366;
-  animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const toggleFaq = (index: number) => {
+    setActiveFaq(activeFaq === index ? null : index);
+  };
+
+  const navLinks = [
+    { name: 'Home', href: '#home', id: 'home' },
+    { name: 'Quem Sou', href: '#sobre', id: 'sobre' },
+    { name: 'Serviços', href: '#servicos', id: 'servicos' },
+    { name: 'Perguntas', href: '#faq', id: 'faq' },
+    { name: 'Agendar', href: '#contato', id: 'contato' },
+  ];
+
+  const whatsappUrl = "https://wa.me/5567366844442?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20agendar%20uma%20consulta%20com%20o%20Dr.%20Endrigo.";
+
+  const WhatsAppIcon = ({ size = 24, className = "" }: { size?: number, className?: string }) => (
+    <svg 
+      width={size} 
+      height={size} 
+      viewBox="0 0 24 24" 
+      fill="currentColor" 
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+  );
+
+  return (
+    <div className="min-h-screen overflow-x-hidden">
+      {/* Header */}
+      <header className={`header ${isScrolled ? 'scrolled' : ''}`}>
+        <div className="logo">
+          <span className="logo-nome">Dr. Endrigo Donadi</span>
+          <span className="logo-subtitulo">MÉDICO NEFROLOGISTA • PARANAÍBA, MS</span>
+        </div>
+
+        <nav className="header-nav hidden md:flex">
+          {navLinks.map((link) => (
+            <a 
+              key={link.name}
+              href={link.href}
+              className={activeSection === link.id ? 'active' : ''}
+            >
+              {link.name}
+            </a>
+          ))}
+        </nav>
+
+        <div className="hidden md:flex items-center justify-end header-right-desktop">
+          <a 
+            href="https://www.instagram.com/endrigodonadi/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="header-instagram"
+          >
+            <Instagram />
+          </a>
+        </div>
+
+        <button 
+          className="md:hidden text-white"
+          onClick={() => setIsMenuOpen(true)}
+        >
+          <Menu size={24} />
+        </button>
+      </header>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, x: '100%' }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: '100%' }}
+            transition={{ type: 'tween', duration: 0.4 }}
+            className="fixed inset-0 z-[60] bg-principal flex flex-col items-center justify-center p-10"
+          >
+            <button 
+              className="absolute top-8 right-8 text-white"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <X size={32} />
+            </button>
+            <div className="flex flex-col items-center gap-8">
+              {navLinks.map((link) => (
+                <a 
+                  key={link.name}
+                  href={link.href}
+                  className="serif text-3xl text-white hover:text-accent-light transition-colors"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {link.name}
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Hero Section */}
+      <section id="home" className="hero hero-desktop-fix">
+        <div className="hero-content hero-text-container">
+          <span className="hero-tag float-load-down">
+            DR. ENDRIGO DONADI | CRM-MS 5350
+          </span>
+          <h1 className="hero-title float-load-down" style={{ transitionDelay: '0.1s' }}>
+            Cuidando da saúde dos seus rins com excelência e humanização.
+          </h1>
+          <p className="hero-subtitle float-load-down" style={{ transitionDelay: '0.2s' }}>
+            Mais de 20 anos unindo conhecimento técnico, atenção e respeito ao paciente.
+          </p>
+          <div className="hero-btn-wrapper float-load-down" style={{ transitionDelay: '0.3s' }}>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="hero-btn hero-btn-neon">
+              Marcar Consulta
+              <WhatsAppIcon size={18} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Marquee */}
+      <div className="py-6 bg-fundo-alt border-y border-borda overflow-hidden whitespace-nowrap">
+        <div className="animate-marquee">
+          {[1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-8 px-4">
+              <span className="serif italic text-lg text-texto-suave">Nefrologia</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-secundaria"></div>
+              <span className="serif italic text-lg text-texto-suave">Clínica Médica</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-secundaria"></div>
+              <span className="serif italic text-lg text-texto-suave">Hemodiálise</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-secundaria"></div>
+              <span className="serif italic text-lg text-texto-suave">Doença Renal Crônica</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-secundaria"></div>
+              <span className="serif italic text-lg text-texto-suave">Hipertensão</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-secundaria"></div>
+              <span className="serif italic text-lg text-texto-suave">Transplante Renal</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-secundaria"></div>
+              <span className="serif italic text-lg text-texto-suave">Sociedade Brasileira de Nefrologia</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-secundaria"></div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Section 1: Hero "Sobre o Doutor" - Ridd-Style Overlapping Architecture */}
+      <section id="sobre" className="relative py-24 md:py-32 bg-white overflow-hidden">
+        <div className="about-composition-wrapper">
+          
+          {/* The Large Background Panel (The "Base") */}
+          <div className="about-base-panel">
+            <div className="about-content-right">
+              <div className="space-y-10">
+                <div className="space-y-6">
+                  <span className="underline-expand text-[11px] uppercase tracking-[0.5em] text-principal font-bold block">
+                    CONHEÇA O ESPECIALISTA
+                  </span>
+                  <h2 className="serif text-4xl md:text-5xl lg:text-6xl font-bold text-texto leading-[1.15] tracking-tight">
+                    Prazer, sou o <br />
+                    <span className="text-principal">Dr. Endrigo Donadi</span>
+                  </h2>
+                </div>
+
+                <div className="space-y-8 text-texto-suave text-base md:text-lg font-light leading-[1.9] max-w-[620px]">
+                  <p className="stagger-p" style={{ transitionDelay: '0.15s' }}>
+                    Sou o Dr. Endrigo Donadi, médico nefrologista com mais de 20 anos de dedicação à saúde renal. Minha paixão pela Nefrologia nasceu da possibilidade de acompanhar pacientes ao longo de toda a jornada — do diagnóstico ao tratamento — construindo vínculos de confiança e cuidado contínuo.
+                  </p>
+                  <p className="stagger-p" style={{ transitionDelay: '0.3s' }}>
+                    Formado em Medicina pela Universidade do Oeste Paulista em 2001, obtive o Título de Especialista em Nefrologia pela Associação Médica Brasileira e Sociedade Brasileira de Nefrologia em 2006. Atuo no INEPAR - Instituto de Nefrologia de Paranaíba, onde ofereço atendimento completo em nefrologia clínica e terapia renal substitutiva.
+                  </p>
+                  <p className="stagger-p" style={{ transitionDelay: '0.45s' }}>
+                    Acredito que cada paciente é único e merece um atendimento humanizado, com escuta atenta e explicações claras sobre sua condição. Meu compromisso é oferecer medicina de excelência aliada ao acolhimento, porque cuidar dos rins é cuidar da vida como um todo.
+                  </p>
+                </div>
+
+                <blockquote className="scale-fade-quote serif italic text-xl md:text-2xl text-principal border-l-4 border-secundaria pl-8 py-4" style={{ transitionDelay: '0.7s' }}>
+                  "Cuidar dos rins é cuidar da vida — com atenção, ciência e humanização em cada consulta."
+                </blockquote>
+              </div>
+            </div>
+          </div>
+
+          {/* The Overlapping Image Card (Floating in front) */}
+          <div className="about-floating-card float-load-down">
+            <div className="about-card-inner neon-grid-container">
+              <img 
+                src="https://drive.google.com/thumbnail?id=1clwubnF44wWLkyW6pc8sdSBoyV5afNrS&sz=w1000" 
+                alt="Dr. Endrigo Donadi"
+                className="w-full h-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            {/* Premium Overlay Card */}
+            <div className="premium-overlay-card float-load-down" style={{ transitionDelay: '0.5s' }}>
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-principal/10 flex items-center justify-center text-principal">
+                  <Stethoscope size={24} />
+                </div>
+                <div>
+                  <p className="text-principal font-bold text-xs uppercase tracking-widest">Dr. Endrigo Donadi</p>
+                  <p className="serif text-xl font-bold text-texto">MÉDICO NEFROLOGISTA</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* Transition Element */}
+      <div className="h-[120px] w-full bg-gradient-to-b from-white to-fundo-alt flex items-center justify-center relative z-10">
+        <div className="w-full max-w-4xl px-6 flex items-center gap-4">
+          <div className="h-[1px] flex-grow bg-principal/20"></div>
+          <div className="w-3 h-3 rotate-45 border border-principal/40 bg-white"></div>
+          <div className="h-[1px] flex-grow bg-principal/20"></div>
+        </div>
+      </div>
+
+      {/* Section 2: Formação & Diferenciais */}
+      <section className="py-24 md:py-32 section-premium-bg">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-24 lg:gap-40">
+            {/* Column 1: Formação Acadêmica (Cards) */}
+            <div className="space-y-16">
+              <div className="float-load-down">
+                <h3 className="serif text-3xl md:text-4xl font-bold text-texto mb-6 flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-full bg-white shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex items-center justify-center text-principal">
+                    <GraduationCap size={28} />
+                  </div>
+                  Formação Acadêmica
+                </h3>
+                <p className="text-texto-suave text-base max-w-md">Uma trajetória de dedicação e especialização contínua para oferecer o melhor tratamento.</p>
+              </div>
+
+              <div className="space-y-8">
+                {[
+                  { year: '2001', title: 'Graduação em Medicina', institution: 'Universidade do Oeste Paulista — UNOESTE' },
+                  { year: '2006', title: 'Título de Especialista em Nefrologia', institution: 'AMB / Sociedade Brasileira de Nefrologia (SBN)' },
+                  { year: 'Contínuo', title: 'Especialização em Clínica Médica', institution: 'Foco em diagnóstico e tratamento integral' }
+                ].map((item, idx) => (
+                  <div 
+                    key={idx} 
+                    className="formation-card-premium float-load-down" 
+                    style={{ transitionDelay: `${0.2 * idx}s` }}
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const x = ((e.clientX - rect.left) / rect.width) * 100;
+                      const y = ((e.clientY - rect.top) / rect.height) * 100;
+                      e.currentTarget.style.setProperty('--mouse-x', `${x}%`);
+                      e.currentTarget.style.setProperty('--mouse-y', `${y}%`);
+                    }}
+                  >
+                    <span className="text-principal font-bold text-xs tracking-[0.3em] uppercase mb-4 block">
+                      {item.year}
+                    </span>
+                    <h4 className="serif text-2xl font-bold text-texto mb-2">{item.title}</h4>
+                    <p className="text-base text-texto-suave leading-relaxed">{item.institution}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Column 2: Diferenciais */}
+            <div className="space-y-16">
+              <div className="fade-up" style={{ transitionDelay: '0.3s' }}>
+                <h3 className="serif text-3xl md:text-4xl font-bold text-texto mb-6 flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-full bg-white shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex items-center justify-center text-principal">
+                    <Check size={28} />
+                  </div>
+                  Diferenciais
+                </h3>
+                <p className="text-texto-suave text-base max-w-md">O que torna o atendimento do Dr. Endrigo uma referência em nefrologia na região.</p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-8">
+                {[
+                  { icon: Calendar, title: '20+ Anos de Experiência', desc: 'Duas décadas dedicadas exclusivamente ao cuidado renal.' },
+                  { icon: Heart, title: 'Atendimento Humanizado', desc: 'Foco total no acolhimento e na escuta ativa do paciente.' },
+                  { icon: Stethoscope, title: 'Estrutura Completa', desc: 'Suporte integral para hemodiálise e tratamentos complexos.' },
+                  { icon: Search, title: 'Foco em Prevenção', desc: 'Diagnóstico precoce para preservar a função renal ao máximo.' }
+                ].map((item, idx) => (
+                  <div 
+                    key={idx} 
+                    className="premium-card p-10 rounded-3xl scale-up"
+                    style={{ transitionDelay: `${0.4 + (0.1 * idx)}s` }}
+                  >
+                    <div className="w-14 h-14 rounded-full bg-principal/5 flex items-center justify-center text-principal mb-8 shadow-inner">
+                      <item.icon size={24} className="icon-micro-anim" />
+                    </div>
+                    <h4 className="serif text-xl font-bold text-texto mb-4">{item.title}</h4>
+                    <p className="text-sm leading-relaxed text-texto-suave">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section 
+        id="servicos" 
+        className="py-24 md:py-32 bg-fundo-alt relative"
+      >
+        <div className="container mx-auto px-6">
+          <div className="max-w-3xl mx-auto text-center mb-20">
+            <span className="text-[10px] uppercase tracking-[0.3em] text-accent-light font-bold mb-4 block float-load-down">
+              ÁREAS DE ATUAÇÃO
+            </span>
+            <h2 className="serif text-4xl md:text-5xl font-bold text-texto mb-6 float-load-down" style={{ transitionDelay: '0.1s' }}>
+              Serviços Especializados
+            </h2>
+            <p className="text-texto-suave float-load-down" style={{ transitionDelay: '0.2s' }}>
+              Atendimento completo em nefrologia clínica e terapia renal substitutiva com tecnologia de ponta e cuidado humanizado.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-[1100px] mx-auto mb-20">
+            {SERVICES.filter(s => s.id !== '07').map((service, idx) => (
+              <div 
+                key={service.id}
+                className={`float-load-down ${
+                  idx === SERVICES.filter(s => s.id !== '07').length - 1 && SERVICES.filter(s => s.id !== '07').length % 2 !== 0 ? 'md:col-span-2 md:max-w-[534px] md:mx-auto' : ''
+                }`}
+                style={{ transitionDelay: `${0.1 * (idx % 4)}s` }}
+              >
+                <div
+                  onClick={() => setActiveService(activeService === service.id ? null : service.id)}
+                  className={`service-card relative p-10 rounded-[20px] shadow-sm cursor-pointer transition-all duration-500 border-2 bg-principal/95 h-full ${
+                    activeService === service.id 
+                      ? 'border-secundaria shadow-[0_0_25px_rgba(96,165,250,0.6)]' 
+                      : 'border-white/5'
+                  }`}
+                >
+                  <div className="relative z-10">
+                    <span className={`serif text-5xl font-bold transition-colors duration-500 block mb-6 ${activeService === service.id ? 'text-secundaria/40' : 'text-white/10'}`}>
+                      {service.id}
+                    </span>
+                    
+                    <h3 className={`serif text-2xl font-bold text-white mb-4 transition-colors duration-500 ${activeService === service.id ? 'text-destaque' : ''}`}>
+                      {service.title}
+                    </h3>
+                    
+                    <div className={`h-[1px] bg-secundaria mb-6 transition-all duration-500 ${activeService === service.id ? 'w-16' : 'w-10'}`}></div>
+                    
+                    <div className={`transition-all duration-700 overflow-hidden ${activeService === service.id ? 'max-h-40 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
+                      <p className="text-texto-escuro-sec text-sm leading-relaxed">
+                        {service.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-center fade-up">
+            <a href="#contato" className="btn-outline">
+              Agendar Avaliação
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section id="faq" className="py-32 md:py-40 bg-fundo-alt">
+        <div className="container mx-auto px-6">
+          <div className="max-w-3xl mx-auto text-center mb-20">
+            <div className="w-[1px] h-10 bg-secundaria/30 mx-auto mb-6"></div>
+            <span className="text-[10px] uppercase tracking-[0.3em] text-accent-light font-bold mb-4 block fade-up">
+              TIRE SUAS DÚVIDAS
+            </span>
+            <h2 className="serif text-5xl md:text-6xl font-light text-texto fade-up" style={{ transitionDelay: '0.1s' }}>
+              Perguntas <em className="italic">e</em> Respostas
+            </h2>
+          </div>
+
+          <div className="max-w-[900px] mx-auto relative pt-20 pb-32">
+            <div className="flex flex-col">
+              {FAQS.map((faq, idx) => {
+                const isActive = activeFaq === idx;
+                
+                return (
+                  <motion.div 
+                    key={idx}
+                    layout
+                    initial={false}
+                    className={`relative w-full rounded-[32px] bg-white border transition-all duration-500 cursor-pointer overflow-hidden ${
+                      idx === 0 ? 'mt-0' : '-mt-6 md:-mt-8'
+                    } ${
+                      isActive 
+                        ? 'shadow-[0_20px_60px_rgba(0,0,0,0.12)] border-secundaria/30 -translate-y-12' 
+                        : 'shadow-[0_4px_20px_rgba(0,0,0,0.03)] border-white hover:border-secundaria/10 hover:-translate-y-1'
+                    }`}
+                    style={{ 
+                      scale: isActive ? 1.03 : 1,
+                      zIndex: isActive ? 50 : idx
+                    }}
+                    onClick={() => toggleFaq(idx)}
+                  >
+                    <div className="p-8 md:p-10">
+                      <div className="flex items-center justify-between gap-6">
+                        <div className="flex items-center gap-6">
+                          <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ${
+                            isActive ? 'bg-principal text-white rotate-[360deg]' : 'bg-fundo-alt text-secundaria'
+                          }`}>
+                            <Stethoscope size={20} strokeWidth={1.5} />
+                          </div>
+                          <h3 className={`serif text-xl md:text-2xl font-medium transition-colors duration-500 ${
+                            isActive ? 'text-principal' : 'text-texto'
+                          }`}>
+                            {faq.question}
+                          </h3>
+                        </div>
+                        <div className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-500 ${
+                          isActive ? 'border-principal text-principal' : 'border-texto/10 text-texto/40'
+                        }`}>
+                          {isActive ? <Minus size={18} /> : <Plus size={18} />}
+                        </div>
+                      </div>
+
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.5, ease: [0.04, 0.62, 0.23, 0.98] }}
+                          >
+                            <div className="pt-8 mt-8 border-t border-fundo-alt">
+                              <p className="text-texto-suave text-lg leading-relaxed max-w-2xl">
+                                {faq.answer}
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contato" className="py-24 md:py-32 bg-fundo">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col md:flex-row gap-20 max-w-[1200px] mx-auto">
+            <div className="w-full md:w-[40%]">
+              <span className="text-[10px] uppercase tracking-[0.3em] text-accent-light font-bold mb-4 block fade-up">
+                ENTRE EM CONTATO
+              </span>
+              <h2 className="serif text-4xl md:text-5xl font-bold text-texto mb-8 fade-up" style={{ transitionDelay: '0.1s' }}>
+                Vamos cuidar da saúde dos seus rins?
+              </h2>
+              <p className="text-texto-suave mb-12 fade-up" style={{ transitionDelay: '0.2s' }}>
+                Agende sua consulta ou avaliação no INEPAR. Estamos prontos para oferecer o melhor atendimento em nefrologia.
+              </p>
+
+              <div className="space-y-8 mb-12">
+                {[
+                  { icon: <MapPin size={20} />, label: 'Endereço', value: 'Rua Selma Martins de Oliveira, 335 — Jardim Ipê Branco I, Paranaíba/MS' },
+                  { icon: <Phone size={20} />, label: 'Telefone', value: '(67) 3668-4442' },
+                  { icon: <Instagram size={20} />, label: 'Instagram', value: '@endrigodonadi' }
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-5 fade-up" style={{ transitionDelay: `${0.3 + idx * 0.1}s` }}>
+                    <div className="w-12 h-12 rounded-full bg-white border border-borda flex items-center justify-center text-secundaria flex-shrink-0">
+                      {item.icon}
+                    </div>
+                    <div>
+                      <span className="text-[10px] uppercase tracking-widest text-texto-suave font-bold block mb-1">
+                        {item.label}
+                      </span>
+                      <span className="text-texto font-medium">
+                        {item.value}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <a 
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-3 bg-[#25D366] text-white px-8 py-5 rounded-full font-bold shadow-lg hover:shadow-[#25D366]/40 hover:-translate-y-1 transition-all duration-300 fade-up"
+                style={{ transitionDelay: '0.6s' }}
+              >
+                <MessageCircle size={22} fill="white" /> Agendar pelo WhatsApp
+              </a>
+            </div>
+
+            <div className="w-full md:w-[60%] fade-up" style={{ transitionDelay: '0.4s' }}>
+              <div className="bg-white p-4 rounded-[28px] shadow-lg border border-borda h-full flex flex-col">
+                <div className="rounded-[20px] overflow-hidden grow min-h-[350px]">
+                  <iframe 
+                    src="https://maps.google.com/maps?q=Rua+Selma+Martins+de+Oliveira,+335,+Jardim+Ipe+Branco,+Paranaiba,+MS&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                    className="w-full h-full border-0 grayscale-[10%] contrast-[1.05]"
+                    allowFullScreen
+                    loading="lazy"
+                  ></iframe>
+                </div>
+                <div className="pt-6 px-4 pb-2">
+                  <h4 className="serif text-xl font-bold text-texto mb-1">INEPAR - Instituto de Nefrologia de Paranaíba</h4>
+                  <p className="text-sm text-texto-suave mb-4">Rua Selma Martins de Oliveira, 335 — Jardim Ipê Branco I, Paranaíba, MS</p>
+                  <a 
+                    href="https://www.google.com/maps/dir/?api=1&destination=Rua+Selma+Martins+de+Oliveira,+335,+Jardim+Ipe+Branco,+Paranaiba,+MS" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-secundaria text-sm font-bold hover:underline"
+                  >
+                    Abrir no Google Maps
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-principal text-white pt-20 pb-8">
+        <div className="container mx-auto px-6">
+          <div className="grid md:grid-cols-[2fr_1fr_1fr] gap-16 mb-20">
+            <div className="space-y-6">
+              <div>
+                <h3 className="serif text-2xl font-bold mb-1">Dr. Endrigo Donadi</h3>
+                <span className="text-[11px] uppercase tracking-[0.2em] text-accent-light font-extrabold">
+                  MÉDICO NEFROLOGISTA
+                </span>
+              </div>
+              <p className="text-texto-escuro-sec text-sm leading-relaxed max-w-sm">
+                Especialista em saúde renal com mais de 20 anos de experiência. Atendimento humanizado no INEPAR - Instituto de Nefrologia de Paranaíba.
+              </p>
+              <a 
+                href="https://www.instagram.com/endrigodonadi/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-secundaria hover:border-secundaria transition-all duration-300"
+              >
+                <Instagram size={18} className="text-accent-light" />
+              </a>
+            </div>
+
+            <div className="flex flex-col items-center md:items-start">
+              <span className="text-[10px] uppercase tracking-widest text-accent-light font-bold mb-8">
+                Navegação
+              </span>
+              <nav className="flex flex-col items-center md:items-start gap-4">
+                {navLinks.map((link) => (
+                  <a key={link.name} href={link.href} className="text-sm text-texto-escuro-sec hover:text-white transition-colors">
+                    {link.name}
+                  </a>
+                ))}
+              </nav>
+            </div>
+
+            <div className="flex flex-col items-center md:items-start">
+              <span className="text-[10px] uppercase tracking-widest text-accent-light font-bold mb-8">
+                Informações
+              </span>
+              <div className="flex flex-col items-center md:items-start gap-4 text-sm text-texto-escuro-sec">
+                <span>CRM-MS 5350 | RQE 5044</span>
+                <span>Nefrologia • Clínica Médica</span>
+                <span>Telefone: (67) 3668-4442</span>
+                <span>Paranaíba, MS</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] text-white/40 uppercase tracking-widest">
+            <span>© {new Date().getFullYear()} Dr. Endrigo Donadi. Todos os direitos reservados.</span>
+            <span>Desenvolvido com cuidado.</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Floating WhatsApp */}
+      <div className="fixed bottom-10 right-10 z-[100] group">
+        <div className="absolute right-full mr-4 top-1/2 -translate-y-1/2 opacity-0 translate-x-3 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 pointer-events-none">
+          <div className="bg-white px-4 py-3 rounded-xl shadow-xl border border-borda whitespace-nowrap flex items-center gap-3">
+            <span className="text-sm font-bold text-texto">Agende sua consulta</span>
+            <div className="relative w-2 h-2 rounded-full bg-[#25D366] pulse-dot"></div>
+          </div>
+        </div>
+        <a 
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-[60px] h-[60px] bg-[#25D366] rounded-full flex items-center justify-center text-white shadow-[0_8px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.6)] hover:-translate-y-1 hover:scale-105 transition-all duration-300"
+        >
+          <WhatsAppIcon size={32} />
+        </a>
+      </div>
+    </div>
+  );
 }
